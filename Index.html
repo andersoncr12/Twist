@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AC.IRON – Loja Online</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  color:white;
+  background:url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1920') center/cover fixed;
+}
+
+.page{
+  max-width:900px;
+  margin:auto;
+  padding:15px;
+  background:rgba(0,0,0,0.65);
+  min-height:100vh;
+}
+
+header img{
+  width:100%;
+  max-height:200px;
+  object-fit:cover;
+  border-radius:10px;
+}
+
+button{
+  padding:12px 18px;
+  margin:8px;
+  border-radius:12px;
+  border:none;
+  cursor:pointer;
+  font-size:16px;
+}
+
+input{
+  width:95%;
+  padding:10px;
+  margin:5px 0;
+  border-radius:8px;
+  border:none;
+}
+
+.hidden{
+  display:none;
+}
+
+.product-item, .cart-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:8px 10px;
+  background:rgba(255,255,255,0.1);
+  border-radius:10px;
+  margin-bottom:6px;
+}
+</style>
+</head>
+
+<body>
+
+<header style="text-align:center; padding:12px; background:rgba(0,0,0,0.8);">
+  <h1>AC.IRON</h1>
+</header>
+
+<div id="home" class="page">
+  <h2>Categorias</h2>
+
+  <button onclick="openProducts('injetaveis')">💉 Injetáveis</button>
+  <button onclick="openProducts('orais')">💊 Orais</button>
+</div>
+
+<div id="productsPage" class="page hidden">
+  <button onclick="goHome()">⬅ Voltar</button>
+  <h2 id="catTitle"></h2>
+  <div id="productsList"></div>
+  <button onclick="openCart()">🛒 Finalizar compra</button>
+</div>
+
+<div id="cartPage" class="page hidden">
+  <button onclick="goHome()">⬅ Voltar</button>
+  <h2>Carrinho</h2>
+
+  <div id="cartList"></div>
+
+  <h3>Dados de envio</h3>
+  <input id="nome" placeholder="Nome completo"><br>
+  <input id="endereco" placeholder="Endereço completo"><br>
+  <input id="cidade" placeholder="Cidade / Estado"><br><br>
+
+  <button onclick="sendWhatsApp()">Enviar pelo WhatsApp</button>
+  <button onclick="document.getElementById('pix').style.display='block'">Pagar</button>
+
+  <div id="pix" style="display:none; margin-top:8px;">
+    📱 Chave PIX: <strong>85 92001-3984</strong>
+  </div>
+</div>
+
+<script>
+const productsData = {
+  injetaveis:[
+    {name:"Enantato de testosterona", price:"R$ 180"},
+    {name:"Campeonato de testosterona", price:"R$ 180"},
+    {name:"Durateston", price:"R$ 180"},
+    {name:"Deca", price:"R$ 180"},
+    {name:"NPP", price:"R$ 180"},
+    {name:"Boldenona", price:"R$ 190"},
+    {name:"Primobolan", price:"R$ 390"},
+    {name:"Acetato de trembolona", price:"R$ 190"},
+    {name:"Enantato de trembolona", price:"R$ 200"},
+    {name:"Stanozolol", price:"R$ 180"}
+  ],
+
+  orais:[
+    {name:"Oxandrolona 10mg", price:"R$ 210"},
+    {name:"Oxandrolona 20mg", price:"R$ 250"},
+    {name:"Diana", price:"R$ 180"},
+    {name:"Stanozolol", price:"R$ 180"}
+  ]
+};
+
+let cart=[];
+
+function goHome(){
+  home.classList.remove("hidden");
+  productsPage.classList.add("hidden");
+  cartPage.classList.add("hidden");
+}
+
+function openProducts(cat){
+  home.classList.add("hidden");
+  productsPage.classList.remove("hidden");
+  cartPage.classList.add("hidden");
+
+  catTitle.innerText = cat === "injetaveis" ? "💉 Injetáveis" : "💊 Orais";
+
+  let html="";
+  productsData[cat].forEach((p)=>{
+    html += `<div class='product-item'>
+      <div>
+        <strong>${p.name}</strong><br>
+        <span>${p.price}</span>
+      </div>
+      <button onclick="addToCart('${p.name} - ${p.price}')">Adicionar</button>
+    </div>`;
+  });
+
+  productsList.innerHTML = html;
+}
+
+function addToCart(item){
+  cart.push(item);
+  alert("Adicionado ao carrinho!");
+}
+
+function openCart(){
+  productsPage.classList.add("hidden");
+  cartPage.classList.remove("hidden");
+  renderCart();
+}
+
+function renderCart(){
+  let html="";
+  cart.forEach((item,i)=>{
+    html += `<div class='cart-item'>${item}
+      <button onclick="removeItem(${i})">Remover</button>
+    </div>`;
+  });
+  cartList.innerHTML = html;
+}
+
+function removeItem(i){
+  cart.splice(i,1);
+  renderCart();
+}
+
+function sendWhatsApp(){
+  const nome=document.getElementById("nome").value;
+  const endereco=document.getElementById("endereco").value;
+  const cidade=document.getElementById("cidade").value;
+
+  const msg=`Pedido AC.IRON%0A${cart.join("%0A")}%0A%0A${nome}%0A${endereco}%0A${cidade}`;
+  window.location.href=`https://wa.me/5585920013984?text=${msg}`;
+}
+</script>
+
+</body>
+</html>
